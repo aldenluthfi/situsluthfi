@@ -1,4 +1,5 @@
-import cv from "@/content/cv.md?raw"
+import cv from "../content/cv.md?raw"
+import { cvAsOf, EDITION } from "./cv-year"
 
 // cv.md is shared with vI. Lines end in a tag list like `[full | software]`;
 // untagged lines show for every topic, `full` is the unfiltered view.
@@ -69,9 +70,9 @@ function parse(source: string): Section[] {
   return sections
 }
 
-const PARSED = parse(cv)
+const PARSED = parse(cvAsOf(cv, EDITION))
 
-export const shows = (tags: Tags, topic: Topic | null) => topic === null || tags === null || tags.includes(topic)
+export const shows = (tags: Tags, topic: string | null) => topic === null || tags === null || tags.includes(topic)
 
 export function resume(topic: Topic | null): ResumeSection[] {
   return PARSED.filter((section) => shows(section.tags, topic))

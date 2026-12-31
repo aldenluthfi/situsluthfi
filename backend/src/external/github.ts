@@ -177,11 +177,17 @@ export type ContributionCalendar = {
     weeks: { contributionDays: { date: string; contributionCount: number; contributionLevel: ContributionLevel }[] }[];
 };
 
-export const fetchContributionCalendar = async (): Promise<ContributionCalendar> => {
+/** The year of contributions up to `before`, or up to now when there is none. */
+export const fetchContributionCalendar = async (before: Date | null): Promise<ContributionCalendar> => {
+    // GitHub accepts a window of at most one year.
+    const variables = before && {
+        from: new Date(new Date(before).setUTCFullYear(before.getUTCFullYear() - 1)).toISOString(),
+        to: new Date(before.getTime() - 1000).toISOString()
+    };
     const query = `
-        query {
+        query($from: DateTime, $to: DateTime) {
             viewer {
-                contributionsCollection {
+                contributionsCollection(from: $from, to: $to) {
                     contributionCalendar {
                         totalContributions
                         weeks {
@@ -196,7 +202,7 @@ export const fetchContributionCalendar = async (): Promise<ContributionCalendar>
     const response = await fetch(`${GITHUB_API_BASE}/graphql`, {
         method: "POST",
         headers: { ...githubHeaders, "Content-Type": "application/json" },
-        body: JSON.stringify({ query })
+        body: JSON.stringify({ query, variables })
     });
 
     if (!response.ok) {

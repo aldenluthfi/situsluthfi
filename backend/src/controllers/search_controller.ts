@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { parseSearchFilter, searchService } from "../services/search_service";
+import { parseUntil } from "../lib/until";
 
 export const search = async (req: Request, res: Response) => {
     try {
@@ -18,7 +19,7 @@ export const search = async (req: Request, res: Response) => {
             return;
         }
 
-        const results = await searchService(query, filter, page, pageSize);
+        const results = await searchService(query, filter, page, pageSize, parseUntil(req.query.until));
         res.status(200).json(results);
     } catch (error) {
         console.error("Error in search:", error);

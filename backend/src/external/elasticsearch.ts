@@ -64,7 +64,7 @@ export const deleteRepositoryFromES = async (id: string) => {
 export type SearchKind = "repos" | "writings";
 
 /** Searches the indices named in `kinds`; each hit is tagged with the index it came from. */
-export const searchFromES = async (query: string, kinds: SearchKind[], page: number = 1, pageSize: number = 10) => {
+export const searchFromES = async (query: string, kinds: SearchKind[], page: number = 1, pageSize: number = 10, onlyIds?: string[]) => {
     const from = (page - 1) * pageSize;
     const index = kinds.map((kind) => (kind === "writings" ? WRITINGS_INDEX : REPOSITORIES_INDEX));
 
@@ -73,10 +73,15 @@ export const searchFromES = async (query: string, kinds: SearchKind[], page: num
         from,
         size: pageSize,
         query: {
-            multi_match: {
-                query,
-                fields: ["content", "title^2", "tags", "name^2", "description", "topics", "readme"],
-                fuzziness: "AUTO"
+            bool: {
+                must: {
+                    multi_match: {
+                        query,
+                        fields: ["content", "title^2", "tags", "name^2", "description", "topics", "readme"],
+                        fuzziness: "AUTO"
+                    }
+                },
+                ...(onlyIds && { filter: { ids: { values: onlyIds } } })
             }
         },
         highlight: {

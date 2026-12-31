@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import { api } from "@/lib/api"
+import { EDITION } from "@/lib/cv-year"
 import type { ContributionDay, ContributionLevel } from "@/lib/types"
 import { useApi } from "@/hooks/use-api"
 import { cn } from "@/lib/utils"
@@ -77,7 +78,7 @@ export default function Heatmap() {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {state.status === "ready"
-            ? `${total.toLocaleString("en-US")} contributions in the last year`
+            ? `${total.toLocaleString("en-US")} contributions in ${new Date().getFullYear() > EDITION ? EDITION : "the last year"}`
             : "counting contributions…"}
         </span>
         <span className="flex items-center gap-1">

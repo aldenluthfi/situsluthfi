@@ -1,9 +1,10 @@
 import { Request, Response } from "express";
 import { fetchUserRepositoriesService, fetchRepositoryByNameService, syncRepositoriesService, fetchContributionsService } from "../services/github_service";
+import { parseUntil } from "../lib/until";
 
 export const getUserRepositories = async (req: Request, res: Response) => {
     try {
-        const repositories = await fetchUserRepositoriesService();
+        const repositories = await fetchUserRepositoriesService(parseUntil(req.query.until));
         res.status(200).json({
             count: repositories.length,
             repositories
@@ -43,7 +44,7 @@ export const syncRepositories = async (req: Request, res: Response) => {
 
 export const getContributions = async (req: Request, res: Response) => {
     try {
-        const calendar = await fetchContributionsService();
+        const calendar = await fetchContributionsService(parseUntil(req.query.until));
         res.status(200).json(calendar);
     } catch (error) {
         console.error("Error fetching contributions:", error);

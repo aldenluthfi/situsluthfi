@@ -6,6 +6,7 @@ import type {
   WritingDetail,
   WritingObject,
 } from "@/lib/types"
+import { EDITION } from "@/lib/cv-year"
 
 const BASE = "/api"
 
@@ -55,7 +56,7 @@ export type SearchKind = "repos" | "writings"
 export const api = {
   getWritings: (signal?: AbortSignal) =>
     request<Paginated<WritingObject>>("/writings/get_page", {
-      query: { pagesize: 100, page: 1 },
+      query: { pagesize: 100, page: 1, until: EDITION },
       signal,
     }),
 
@@ -63,13 +64,14 @@ export const api = {
     request<unknown>("/writings/sync/", { signal }),
 
   getWriting: (slug: string, signal?: AbortSignal) =>
-    request<WritingDetail>(`/writings/${slug}`, { signal }),
+    request<WritingDetail>(`/writings/${slug}`, { query: { until: EDITION }, signal }),
 
   syncWriting: (slug: string, signal?: AbortSignal) =>
     request<unknown>(`/writings/sync/${slug}`, { signal }),
 
   getRepositories: (signal?: AbortSignal) =>
     request<{ repositories: RepositoryObject[] }>("/github/repositories", {
+      query: { until: EDITION },
       signal,
     }),
 
@@ -77,11 +79,11 @@ export const api = {
     request<unknown>("/github/repositories/sync", { signal }),
 
   getContributions: (signal?: AbortSignal) =>
-    request<ContributionCalendar>("/github/contributions", { signal }),
+    request<ContributionCalendar>("/github/contributions", { query: { until: EDITION }, signal }),
 
   search: (q: string, filter: SearchKind[], page: number, pageSize: number, signal?: AbortSignal) =>
     request<Paginated<SearchResult>>("/search", {
-      query: { q, filter: filter.join(",") || undefined, page, pagesize: pageSize },
+      query: { q, filter: filter.join(",") || undefined, page, pagesize: pageSize, until: EDITION },
       signal,
     }),
 

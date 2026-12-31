@@ -17,9 +17,12 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // The CV lives with the current site; vI only picks its year.
+      "@cv": path.resolve(__dirname, "../../frontend/src"),
     },
   },
   server: {
+    fs: { allow: ['../..'] },
     proxy: {
       '/api': {
         target: 'http://localhost:3000',

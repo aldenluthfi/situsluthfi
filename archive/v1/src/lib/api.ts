@@ -8,6 +8,9 @@ import type {
 
 const BASE = "/api";
 
+/** vI is the 2025 site: nothing created after this year reaches it. */
+export const YEAR = 2025;
+
 export class ApiError extends Error {
     readonly status: number;
 
@@ -53,7 +56,7 @@ type Paginated<T> = { results: T[]; totalPages: number };
 export const api = {
     getWritingsPage: (page: number, pageSize: number, signal?: AbortSignal) =>
         request<Paginated<WritingObject>>("/writings/get_page", {
-            query: { pagesize: pageSize, page },
+            query: { pagesize: pageSize, page, until: YEAR },
             signal,
         }),
 
@@ -61,7 +64,10 @@ export const api = {
         request<unknown>("/writings/sync/", { signal }),
 
     getWriting: (slug: string, signal?: AbortSignal) =>
-        request<WritingDetail>(`/writings/${slug}`, { signal }),
+        request<WritingDetail>(`/writings/${slug}`, {
+            query: { until: YEAR },
+            signal,
+        }),
 
     syncWriting: (slug: string, signal?: AbortSignal) =>
         request<unknown>(`/writings/sync/${slug}`, { signal }),
@@ -73,12 +79,13 @@ export const api = {
         signal?: AbortSignal,
     ) =>
         request<Paginated<SearchResult>>("/search", {
-            query: { q: query, pagesize: pageSize, page },
+            query: { q: query, pagesize: pageSize, page, until: YEAR },
             signal,
         }),
 
     getRepositories: (signal?: AbortSignal) =>
         request<{ repositories: RepositoryObject[] }>("/github/repositories", {
+            query: { until: YEAR },
             signal,
         }),
 

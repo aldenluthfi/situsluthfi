@@ -3,10 +3,10 @@ import { syncRepositoriesToDB, indexAllRepositoriesToES } from "../db/seed";
 import { fetchContributionCalendar, ContributionCalendar } from "../external/github";
 
 const CONTRIBUTIONS_TTL_MS = 60 * 60 * 1000;
-let contributionsCache: { data: ContributionCalendar; fetchedAt: number } | null = null;
+const contributionsCache = new Map<number | null, { data: ContributionCalendar; fetchedAt: number }>();
 
-export const fetchUserRepositoriesService = async () => {
-    return fetchUserRepositories();
+export const fetchUserRepositoriesService = async (before: Date | null) => {
+    return fetchUserRepositories(before);
 };
 
 export const fetchRepositoryByNameService = async (name: string) => {
@@ -18,12 +18,16 @@ export const syncRepositoriesService = async () => {
     await indexAllRepositoriesToES();
 };
 
-export const fetchContributionsService = async () => {
-    if (contributionsCache && Date.now() - contributionsCache.fetchedAt < CONTRIBUTIONS_TTL_MS) {
-        return contributionsCache.data;
+export const fetchContributionsService = async (before: Date | null) => {
+    // A cutoff still ahead of us changes nothing: GitHub's last year is already inside it.
+    const past = before && before.getTime() <= Date.now() ? before : null;
+    const key = past?.getTime() ?? null;
+    const cached = contributionsCache.get(key);
+    if (cached && Date.now() - cached.fetchedAt < CONTRIBUTIONS_TTL_MS) {
+        return cached.data;
     }
 
-    const data = await fetchContributionCalendar();
-    contributionsCache = { data, fetchedAt: Date.now() };
+    const data = await fetchContributionCalendar(past);
+    contributionsCache.set(key, { data, fetchedAt: Date.now() });
     return data;
 };

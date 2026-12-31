@@ -1,6 +1,7 @@
-import cv from "@/content/cv.md?raw"
-import template from "@/content/cv.tex?raw"
-import { head, shows, untag, type Tags, type Topic } from "@/lib/resume"
+import cv from "../content/cv.md?raw"
+import template from "../content/cv.tex?raw"
+import { cvAsOf, EDITION } from "./cv-year"
+import { head, shows, untag, type Tags } from "./resume"
 
 // Turns cv.md into the LaTeX the backend compiles, so the PDF can never drift
 // from the page. Every section is included (the page skips Projects and the
@@ -87,9 +88,8 @@ function parse(source: string) {
   return { name, contact, sections }
 }
 
-const DOCUMENT = parse(cv)
-
-function render(topic: Topic | null) {
+function render(topic: string | null, year: number) {
+  const DOCUMENT = parse(cvAsOf(cv, year))
   const out = [`\\kepala{${escape(DOCUMENT.name)}}{${inline(DOCUMENT.contact)}}`]
 
   for (const section of DOCUMENT.sections) {
@@ -135,9 +135,9 @@ function render(topic: Topic | null) {
 const color = (name: string, [r, g, b]: Rgb) => (tex: string) =>
   tex.replace(new RegExp(`\\\\definecolor\\{${name}\\}\\{RGB\\}\\{[^}]+\\}`), `\\definecolor{${name}}{RGB}{${r}, ${g}, ${b}}`)
 
-/** Full LaTeX source for the CV filtered to `topic` (`null` = everything), in `colors`. */
-export function cvLatex(topic: Topic | null, colors: CvColors) {
+/** Full LaTeX source for the CV filtered to `topic` (`null` = everything), as of `year`, in `colors`. */
+export function cvLatex(topic: string | null, colors: CvColors, year = EDITION) {
   const themed = [color("background", colors.background), color("foreground", colors.foreground), color("highlight", colors.highlight)]
     .reduce((tex, apply) => apply(tex), template)
-  return themed.replace("%BODY%", () => render(topic))
+  return themed.replace("%BODY%", () => render(topic, year))
 }

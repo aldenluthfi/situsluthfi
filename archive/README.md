@@ -43,13 +43,13 @@ docker build -t situsluthfi-vN ./archive/vN && docker run -p 8081:8080 situsluth
 
 - **Self-contained.** A version folder keeps its own `package.json`, `package-lock.json`,
   `tsconfig*`, `eslint.config.ts`, `Dockerfile`, `nginx.conf`, and assets. It never
-  reaches outside itself.
+  reaches outside itself, except for the CV (below).
 - **Verbatim.** Archived code is not refactored, relinted, or dependency-bumped. It is
   a record of what shipped. The one allowed change is making it work under a
   sub-path: route through `import.meta.env.BASE_URL` (see `ROUTER_BASE` in
   `v1/src/lib/utils.ts`) so it runs both at `/` and at `/archive/<label>/`. The other
-  is CV content: each version serves the CV from its year (vI serves the 2025 CV, in
-  `v1/src/assets/other/cv.md` and `cv.texraw`).
+  is CV content: there is one CV, in `frontend/src/content/cv.md`, and each version
+  shows it as of its year through `frontend/src/lib/cv-year.ts` (vI is 2025).
 - **Served, not checked.** `frontend/Dockerfile` builds each archived version in its own
   stage with `vite build --base=/archive/<label>/` and copies it beside the live build;
   `frontend/nginx.conf` routes the sub-path. CI lint and type-check still only cover

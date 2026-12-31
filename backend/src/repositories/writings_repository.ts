@@ -3,16 +3,19 @@ import pool from "../db/mysql";
 import { WritingContentObject, WritingObject } from "../lib/types";
 import { syncWritingContentToDB, syncWritingsToDB, indexWritingContentToESBySlug } from "../db/seed";
 
-export const getPaginatedWritingsFromDB = async (pageSize: number, page: number) => {
+export const getPaginatedWritingsFromDB = async (pageSize: number, page: number, before: Date | null) => {
     const offset = (page - 1) * pageSize;
+    const where = before ? "WHERE created_at < ?" : "";
+    const params = before ? [before] : [];
 
     const [rows] = await pool.query(
-        "SELECT * FROM writings ORDER BY created_at DESC LIMIT ? OFFSET ?",
-        [pageSize, offset]
+        `SELECT * FROM writings ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+        [...params, pageSize, offset]
     ) as Array<RowDataPacket[]>;
 
     const [countRows] = await pool.query(
-        "SELECT COUNT(*) as total FROM writings"
+        `SELECT COUNT(*) as total FROM writings ${where}`,
+        params
     );
     const total = Array.isArray(countRows) && countRows.length > 0 ? (countRows[0] as RowDataPacket).total : 0;
 
@@ -32,17 +35,21 @@ export const getPaginatedWritingsFromDB = async (pageSize: number, page: number)
     };
 };
 
-export const getWritingContentByIdFromDB = async (slug: string) => {
+export const getWritingContentByIdFromDB = async (slug: string, before: Date | null) => {
     const notionWriting = await pool.query(
         `SELECT
         wc.id, content, tags, title, slug, last_updated, created_at
         FROM writing_content wc
         JOIN writings w ON wc.id = w.id
-        WHERE w.slug = ?`,
-        [slug]
+        WHERE w.slug = ?${before ? " AND w.created_at < ?" : ""}`,
+        before ? [slug, before] : [slug]
     ) as Array<RowDataPacket[]>;
 
-    const writing = (notionWriting[0][0] as WritingContentObject | WritingObject);
+    const writing = (notionWriting[0][0] as WritingContentObject | WritingObject | undefined);
+
+    if (!writing) {
+        return null;
+    }
 
     return {
         id: writing.id,

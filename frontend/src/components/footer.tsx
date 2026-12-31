@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { EDITION } from "@/lib/cv-year"
 import { TIMEZONE_LABEL, useTheme, type Mode } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
@@ -30,7 +31,7 @@ export default function Footer() {
     <footer className="mt-24 border-t">
       <div className="mx-auto flex w-full max-w-[53rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-6 px-4 py-5 text-xs text-muted-foreground sm:px-6">
         <p className="sm:flex-1">
-          <span className="inline-block scale-x-[-1]">&copy;</span> 2026 · {time} {TIMEZONE_LABEL}
+          <span className="inline-block scale-x-[-1]">&copy;</span> {EDITION} · {time} {TIMEZONE_LABEL}
         </p>
         <div className="flex items-center gap-2" role="group" aria-label="color mode">
           {MODES.map((m, i) => (

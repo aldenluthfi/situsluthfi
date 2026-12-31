@@ -10,13 +10,6 @@ export function formatDate(date: string) {
   return new Date(date).toISOString().slice(0, 10)
 }
 
-/** Month + year, e.g. jul 2025. */
-export function formatMonth(date: string) {
-  return new Date(date)
-    .toLocaleDateString("en-GB", { month: "short", year: "numeric" })
-    .toLowerCase()
-}
-
 export function slugify(text: string) {
   return text
     .toLowerCase()

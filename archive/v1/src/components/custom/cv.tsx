@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useMemo, isValidElement } from "react";
-import { api } from "@/lib/api";
+import { api, YEAR } from "@/lib/api";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import useMeasure from "react-use-measure";
@@ -32,9 +32,12 @@ import {
     IconBarrierBlock
 } from '@tabler/icons-react';
 
-import cvContent from '@/assets/other/cv.md?raw';
-import cvLatexContent from '@/assets/other/cv.texraw?raw';
+import cvSource from '@cv/content/cv.md?raw';
+import { cvLatex, type Rgb } from '@cv/lib/cv-latex';
+import { cvAsOf } from '@cv/lib/cv-year';
 import { useTimezoneTheme } from "@/hooks/use-timezone-theme"
+
+const cvContent = cvAsOf(cvSource, YEAR);
 
 interface CVProps {
     type?: "full" | "software" | "cybersecurity" | "design" | "humanitarian" | "tutor";
@@ -156,144 +159,6 @@ const CV: React.FC<CVProps> = ({
         }
     };
 
-    const processLatexContent = useMemo(() => {
-        const lines = cvLatexContent.split('\n');
-        const documentStartIndex = lines.findIndex(line => line.includes('\\begin{document}'));
-
-        const preambleLines = lines.slice(0, documentStartIndex);
-        const documentLines = lines.slice(documentStartIndex);
-
-        const filteredPreamble = preambleLines;
-        const filteredDocumentLines: string[] = [];
-        let skipBlock = false;
-        let skipDaftar = false;
-        let braceDepth = 0;
-        let daftarBraceDepth = 0;
-        let skipEntryBlock = false;
-        let entryBlockDepth = 0;
-
-        for (const line of documentLines) {
-            const tagMatch = line.match(/\[([^\]]+)\]\s*$/);
-
-            if (line.includes('\\daftar{')) {
-                if (tagMatch && currentType !== "full") {
-                    const tags = tagMatch[1].split('|').map(tag => tag.trim());
-                    const shouldInclude = tags.includes(currentType);
-
-                    if (!shouldInclude) {
-                        skipDaftar = true;
-                        daftarBraceDepth = 0;
-                        for (const char of line) {
-                            if (char === '{') daftarBraceDepth++;
-                            if (char === '}') daftarBraceDepth--;
-                        }
-                        if (daftarBraceDepth <= 0) skipDaftar = false;
-                        continue;
-                    }
-                }
-                filteredDocumentLines.push(line.replace(/\s*\[[^\]]+\]\s*$/g, ''));
-                continue;
-            }
-
-            if (skipDaftar && line.includes('\\butir{')) {
-                for (const char of line) {
-                    if (char === '{') daftarBraceDepth++;
-                    if (char === '}') daftarBraceDepth--;
-                }
-                if (daftarBraceDepth <= 0) skipDaftar = false;
-                continue;
-            }
-
-            if (line.includes('\\entri') || line.includes('\\entriTanpaJudul')) {
-                if (tagMatch && currentType !== "full") {
-                    const tags = tagMatch[1].split('|').map(tag => tag.trim());
-                    const shouldInclude = tags.includes(currentType);
-
-                    if (!shouldInclude) {
-                        skipEntryBlock = true;
-                        entryBlockDepth = 0;
-                        for (const char of line) {
-                            if (char === '{') entryBlockDepth++;
-                            if (char === '}') entryBlockDepth--;
-                        }
-                        if (entryBlockDepth > 0) {
-                            continue;
-                        } else {
-                            skipEntryBlock = false;
-                            continue;
-                        }
-                    }
-                }
-                filteredDocumentLines.push(line.replace(/\s*\[[^\]]+\]\s*$/g, ''));
-                continue;
-            }
-
-            if (skipEntryBlock) {
-                for (const char of line) {
-                    if (char === '{') entryBlockDepth++;
-                    if (char === '}') entryBlockDepth--;
-                }
-
-                if (line.includes('\\daftar{') || line.includes('\\butir{') || entryBlockDepth > 0) {
-                    continue;
-                } else {
-                    skipEntryBlock = false;
-                }
-            }
-
-            if (line.includes('\\bagian{')) {
-                if (tagMatch && currentType !== "full") {
-                    const tags = tagMatch[1].split('|').map(tag => tag.trim());
-                    const shouldInclude = tags.includes(currentType);
-
-                    if (!shouldInclude) {
-                        skipBlock = true;
-                        braceDepth = 0;
-                        for (const char of line) {
-                            if (char === '{') braceDepth++;
-                            if (char === '}') braceDepth--;
-                        }
-                        if (braceDepth <= 0) skipBlock = false;
-                        continue;
-                    }
-                }
-                filteredDocumentLines.push(line.replace(/\s*\[[^\]]+\]\s*$/g, ''));
-                continue;
-            }
-
-            if (tagMatch && !skipBlock && !skipDaftar && !skipEntryBlock) {
-                if (currentType !== "full") {
-                    const tags = tagMatch[1].split('|').map(tag => tag.trim());
-                    const shouldInclude = tags.includes(currentType);
-
-                    if (!shouldInclude) {
-                        continue;
-                    }
-                }
-
-                filteredDocumentLines.push(line.replace(/\s*\[[^\]]+\]\s*$/g, ''));
-            } else if (skipBlock) {
-                for (const char of line) {
-                    if (char === '{') braceDepth++;
-                    if (char === '}') braceDepth--;
-                }
-                if (braceDepth <= 0) skipBlock = false;
-                continue;
-            } else if (skipDaftar) {
-                for (const char of line) {
-                    if (char === '{') daftarBraceDepth++;
-                    if (char === '}') daftarBraceDepth--;
-                }
-                if (daftarBraceDepth <= 0) skipDaftar = false;
-                continue;
-            } else if (!skipBlock && !skipDaftar && !skipEntryBlock) {
-                filteredDocumentLines.push(line.replace(/\s*\[[^\]]+\]\s*$/g, ''));
-            }
-        }
-
-        return [...filteredPreamble, ...filteredDocumentLines].join('\n');
-    }, [currentType, cvLatexContent]);
-
     const themedLatexContent = useMemo(() => {
 
         const effectiveMode = mode === 'timezone' ? (isDarkMode ? 'dark' : 'light') : mode;
@@ -301,33 +166,32 @@ const CV: React.FC<CVProps> = ({
             ? (localStorage.getItem('vite-ui-theme-color') || currentColor)
             : theme;
 
-        const backgroundColor = effectiveMode === 'dark' ? 'RGB}{24, 24, 27' : 'RGB}{250, 250, 250';
-        const foregroundColor = effectiveMode === 'dark' ? 'RGB}{250, 250, 250' : 'RGB}{24, 24, 27';
+        const dark: Rgb = [24, 24, 27];
+        const light: Rgb = [250, 250, 250];
 
-        const colorMap: Record<string, string> = {
-            yellow: 'RGB}{234, 179, 8',
-            red: 'RGB}{239, 68, 68',
-            blue: 'RGB}{59, 130, 246',
-            green: 'RGB}{34, 197, 94',
-            purple: 'RGB}{168, 85, 247',
-            pink: 'RGB}{236, 72, 153',
-            orange: 'RGB}{249, 115, 22',
-            cyan: 'RGB}{6, 182, 212',
-            emerald: 'RGB}{16, 185, 129',
-            indigo: 'RGB}{99, 102, 241',
-            lime: 'RGB}{132, 204, 22',
-            teal: 'RGB}{20, 184, 166',
-            violet: 'RGB}{139, 92, 246',
-            rose: 'RGB}{244, 63, 94'
+        const colorMap: Record<string, Rgb> = {
+            yellow: [234, 179, 8],
+            red: [239, 68, 68],
+            blue: [59, 130, 246],
+            green: [34, 197, 94],
+            purple: [168, 85, 247],
+            pink: [236, 72, 153],
+            orange: [249, 115, 22],
+            cyan: [6, 182, 212],
+            emerald: [16, 185, 129],
+            indigo: [99, 102, 241],
+            lime: [132, 204, 22],
+            teal: [20, 184, 166],
+            violet: [139, 92, 246],
+            rose: [244, 63, 94],
         };
 
-        const highlightColor = colorMap[colorToUse] || 'RGB}{234, 179, 8';
-
-        return processLatexContent
-            .replace(/\\definecolor\{background\}\{RGB\}\{[^}]+\}/, `\\definecolor{background}{${backgroundColor}}`)
-            .replace(/\\definecolor\{foreground\}\{RGB\}\{[^}]+\}/, `\\definecolor{foreground}{${foregroundColor}}`)
-            .replace(/\\definecolor\{highlight\}\{RGB\}\{[^}]+\}/, `\\definecolor{highlight}{${highlightColor}}`);
-    }, [processLatexContent, mode, theme, currentColor, isDarkMode]);
+        return cvLatex(currentType === 'full' ? null : currentType, {
+            background: effectiveMode === 'dark' ? dark : light,
+            foreground: effectiveMode === 'dark' ? light : dark,
+            highlight: colorMap[colorToUse] || colorMap.yellow,
+        }, YEAR);
+    }, [currentType, mode, theme, currentColor, isDarkMode]);
 
     const handlePDFGeneration = async () => {
         const factPromise = api.getRandomFact().catch(() => null);
