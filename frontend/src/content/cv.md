@@ -53,10 +53,10 @@ A dependable **hard worker** with a passion in education and technology. I'm a *
 
 #### **Faculty of Computer Science UI** [full | software | tutor]
 
-##### **Coordinator Teaching Assistant of Intro to Computer Organization** Jan 2025 - Current [full | tutor]
+##### **Coordinator Teaching Assistant of Intro to Computer Organization** Jan 2025 - Jul 2025 [full | tutor]
 
-- **Supervises** and manages **15 teaching assistants** of the course. [full | tutor]
-- Proof reads and revises all the course materials. [full | tutor]
+- **Supervised** and managed **15 teaching assistants** of the course. [full | tutor]
+- Proof read and revised all the course materials. [full | tutor]
 - The course introduces basic of **CPU architecture** and MIPS and AVR **assembly language** programming. The course serves as a successor to the course of Introduction to Digital Systems. [full | tutor]
 
 ##### **Coordinator Teaching Assistant of Platform Based Programming** Aug 2024 - Dec 2024 [full | software | tutor]

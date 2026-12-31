@@ -28,9 +28,9 @@ export default function Footer() {
 
   return (
     <footer className="mt-24 border-t">
-      <div className="mx-auto flex w-full max-w-[53rem] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-xs text-muted-foreground sm:px-6">
-        <p>
-          {time} {TIMEZONE_LABEL}
+      <div className="mx-auto flex w-full max-w-[53rem] flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-6 px-4 py-5 text-xs text-muted-foreground sm:px-6">
+        <p className="sm:flex-1">
+          <span className="inline-block scale-x-[-1]">&copy;</span> 2026 · {time} {TIMEZONE_LABEL}
         </p>
         <div className="flex items-center gap-2" role="group" aria-label="color mode">
           {MODES.map((m, i) => (
@@ -48,15 +48,17 @@ export default function Footer() {
           ))}
         </div>
         {/* Hidden (space kept, so the mode toggle stays centered) when there's nothing to scroll. */}
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className={cn("transition-colors hover:text-foreground", !scrollable && "invisible")}
-          aria-hidden={!scrollable}
-          tabIndex={scrollable ? undefined : -1}
-        >
-          top ↑
-        </button>
+        <div className="flex justify-end sm:flex-1">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className={cn("transition-colors hover:text-foreground", !scrollable && "invisible")}
+            aria-hidden={!scrollable}
+            tabIndex={scrollable ? undefined : -1}
+          >
+            top ↑
+          </button>
+        </div>
       </div>
     </footer>
   )
