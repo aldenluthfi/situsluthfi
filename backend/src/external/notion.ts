@@ -14,6 +14,19 @@ const notionToMarkdown = new NotionToMarkdown({ notionClient: notion });
 notionToMarkdown.setCustomTransformer("paragraph", (block) =>
     "paragraph" in block && block.paragraph.rich_text.length === 0 ? "&nbsp;" : false
 );
+// The library keeps only a callout's direct children, dropping anything nested under
+// them (souvikinator/notion-to-md#140), so render the whole subtree here.
+notionToMarkdown.setCustomTransformer("callout", async (block) => {
+    if (!("has_children" in block) || !block.has_children) return false;
+
+    const title = await notionToMarkdown.blockToMarkdown({ ...block, has_children: false });
+    const children = await notionToMarkdown.pageToMarkdown(block.id);
+    const body = (notionToMarkdown.toMarkdownString(children).parent ?? "").trim();
+
+    return [title, "", ...body.split("\n")]
+        .map((line, i) => (i === 0 ? line : line ? `> ${line}` : ">"))
+        .join("\n");
+});
 
 export const fetchAllWritingsFromNotion = async () => {
     const database = await notion.databases.query({
