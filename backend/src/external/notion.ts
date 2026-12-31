@@ -10,6 +10,10 @@ import { NotionToMarkdown } from "notion-to-md";
 
 const notion = new Client({ auth: process.env.NOTION_API_KEY });
 const notionToMarkdown = new NotionToMarkdown({ notionClient: notion });
+// Empty paragraphs are Notion's blank lines; returning false keeps the default rendering.
+notionToMarkdown.setCustomTransformer("paragraph", (block) =>
+    "paragraph" in block && block.paragraph.rich_text.length === 0 ? "&nbsp;" : false
+);
 
 export const fetchAllWritingsFromNotion = async () => {
     const database = await notion.databases.query({

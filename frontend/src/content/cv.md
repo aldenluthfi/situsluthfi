@@ -75,6 +75,11 @@ A dependable **hard worker** with a passion in education and technology. I'm a *
 - Is responsible for **teaching** and grading **15 students**. [full | software | tutor]
 - The course focuses on teaching the basics of programming using **Java**, including **object oriented concepts** to help students advance in their understanding of industry standards. [full | software | tutor]
 
+##### **Coordinator Teaching Assistant of Intro to Digital Systems** Aug 2023 - Dec 2023 [full | tutor]
+
+- Supervised and **managed** **20 teaching assistants**, and proofread and revised all course materials. [full | tutor]
+- The course introduces the **concepts of logic** and digital systems, using Logisim as a tool. [full | tutor]
+
 ## Volunteering Experience [full | humanitarian | tutor]
 
 #### **SAVANA by Bakti BCA** Universitas Indonesia [full | humanitarian]
