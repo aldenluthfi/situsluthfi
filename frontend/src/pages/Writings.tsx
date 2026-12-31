@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import FilterBar from "@/components/filter-bar"
 import { Marked } from "@/components/search-dialog"
@@ -107,10 +107,11 @@ export default function Writings() {
                     <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{formatDate(w.createdAt)}</span>
                     <span className="font-medium transition-colors group-hover:text-primary-700">{w.title}</span>
                     <span className="flex gap-2 text-xs sm:ml-auto sm:shrink-0">
-                      {w.tags.map((t) => (
-                        <span key={t} className="text-muted-foreground">
-                          {t.toLowerCase()}
-                        </span>
+                      {w.tags.map((t, i) => (
+                        <Fragment key={t}>
+                          {i > 0 && <span aria-hidden className="text-muted-foreground">·</span>}
+                          <span className="text-muted-foreground">{t.toLowerCase()}</span>
+                        </Fragment>
                       ))}
                     </span>
                     {matches?.get(w.slug) && (
