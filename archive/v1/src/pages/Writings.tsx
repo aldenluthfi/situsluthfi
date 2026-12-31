@@ -42,7 +42,7 @@ const tagIconMap: Record<string, React.ElementType> = {
     Politics: (props) => <IconChess className="size-6" stroke={1.5} {...props} />,
     Mathematics: (props) => <IconMathFunction className="size-6" stroke={1.5} {...props} />,
     Devlog: (props) => <IconCode className="size-6" stroke={1.5} {...props} />,
-    Poems: (props) => <IconYinYang className="size-6" stroke={1.5} {...props} />,
+    Poetry: (props) => <IconYinYang className="size-6" stroke={1.5} {...props} />,
 };
 
 const PAGE_SIZE = 5;
